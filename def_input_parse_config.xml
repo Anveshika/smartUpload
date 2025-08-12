@@ -1,0 +1,28 @@
+<ParseConfig>
+    <FileType>FixedWidthTable</FileType>
+    <HeaderLinePattern>^Check R\s+Date\s+Period\s+Paid To</HeaderLinePattern>
+    <ColumnDefinitions>
+        <Column name="Check R"         start="0"   end="8"/>
+        <Column name="Date"            start="8"   end="19"/>
+        <Column name="Period"          start="19"  end="29"/>
+        <Column name="Paid To"         start="29"  end="69"/>
+        <Column name="Voucher"         start="69"  end="78"/>
+        <Column name="Invoice"         start="78"  end="87"/>
+        <Column name="Amount"          start="87"  end="105"/>
+        <Column name="Retention"       start="105" end="116"/>
+        <Column name="Cash"            start="116" end="128"/>
+        <Column name="Discount"        start="128" end="140"/>
+        <Column name="Comp."           start="140" end="152"/>
+        <Column name="Tax"             start="152" end=""/>
+    </ColumnDefinitions>
+    <SkipPatterns>
+        <Pattern>^[- ]+$</Pattern>
+        <Pattern>^P\.O\. Box</Pattern>
+        <Pattern>^Clearfield</Pattern>
+        <Pattern>^Account</Pattern>
+        <Pattern>^$</Pattern>
+    </SkipPatterns>
+    <VoidedPattern>\*\*VOIDED\*\*</VoidedPattern>
+    <SubRowPattern>^ {42,}</SubRowPattern>
+    <Encoding>utf-8</Encoding>
+</ParseConfig> 

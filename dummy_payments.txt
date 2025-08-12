@@ -1,0 +1,4 @@
+Payment Date,Payment #,Invoice Date,Purchase order,Invoice Number,Discount,Invoice Net Amount,Payment Amount,Supplier Id
+2024-05-01,1001,2024-04-20,PO-12345,INV-9876,50,950,900,SUP-001
+2024-05-02,1002,2024-04-22,PO-12346,INV-9877,0,1200,1200,SUP-002
+2024-05-03,1003,2024-04-25,PO-12347,INV-9878,25,975,950,SUP-003 

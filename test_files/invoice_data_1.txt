@@ -1,0 +1,26 @@
+INVOICE REGISTER - Q1 2023
+Company: Tech Solutions Inc.
+Period: January 1, 2023 - March 31, 2023
+
+Invoice #    Date        Vendor Name           PO #      Invoice Date    Due Date      Amount      Discount    Net Amount    Status
+INV-001      01/05/2023  Office Supplies Co    PO-2023-01  01/05/2023    02/04/2023    $2,500.00   $250.00     $2,250.00    Paid
+INV-002      01/12/2023  IT Equipment Ltd      PO-2023-02  01/12/2023    02/11/2023    $15,000.00  $1,500.00   $13,500.00   Paid
+INV-003      01/18/2023  Software Solutions    PO-2023-03  01/18/2023    02/17/2023    $8,750.00   $875.00     $7,875.00    Paid
+INV-004      01/25/2023  Marketing Agency      PO-2023-04  01/25/2023    02/24/2023    $12,000.00  $1,200.00   $10,800.00   Paid
+INV-005      02/02/2023  Legal Services        PO-2023-05  02/02/2023    03/04/2023    $5,250.00   $525.00     $4,725.00    Paid
+INV-006      02/09/2023  Consulting Group      PO-2023-06  02/09/2023    03/11/2023    $18,500.00  $1,850.00   $16,650.00   Paid
+INV-007      02/16/2023  Travel Expenses       PO-2023-07  02/16/2023    03/18/2023    $3,200.00   $320.00     $2,880.00    Paid
+INV-008      02/23/2023  Insurance Premium     PO-2023-08  02/23/2023    03/25/2023    $9,600.00   $960.00     $8,640.00    Paid
+INV-009      03/02/2023  Maintenance Services  PO-2023-09  03/02/2023    04/01/2023    $6,800.00   $680.00     $6,120.00    Paid
+INV-010      03/09/2023  Training Institute    PO-2023-10  03/09/2023    04/08/2023    $4,500.00   $450.00     $4,050.00    Paid
+INV-011      03/16/2023  Security Services     PO-2023-11  03/16/2023    04/15/2023    $7,200.00   $720.00     $6,480.00    Paid
+INV-012      03/23/2023  Utilities Provider    PO-2023-12  03/23/2023    04/22/2023    $2,800.00   $280.00     $2,520.00    Paid
+INV-013      03/30/2023  Equipment Rental      PO-2023-13  03/30/2023    04/29/2023    $11,500.00  $1,150.00   $10,350.00   Paid
+
+TOTALS:                                                                                $107,600.00  $10,760.00  $96,840.00
+
+Notes:
+- All invoices are for Q1 2023
+- Payment terms: Net 30 days
+- Discount: 10% for early payment
+- All invoices have been paid in full 

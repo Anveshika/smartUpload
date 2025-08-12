@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Mapping Agent - SmartUpload</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .upload-area {
+            border: 2px dashed #007bff;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            background-color: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+        .upload-area:hover {
+            border-color: #0056b3;
+            background-color: #e9ecef;
+        }
+        .upload-area.dragover {
+            border-color: #28a745;
+            background-color: #d4edda;
+        }
+        .column-input {
+            margin-bottom: 10px;
+        }
+        .mapping-preview {
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        .confidence-high { color: #28a745; }
+        .confidence-medium { color: #ffc107; }
+        .confidence-low { color: #dc3545; }
+        .loading {
+            display: none;
+        }
+        .result-section {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-12">
+                <h1 class="text-center mb-4">
+                    <i class="fas fa-exchange-alt text-primary"></i>
+                    Data Mapping Agent
+                </h1>
+                <p class="text-center text-muted">
+                    Transform your data files using AI-powered column mapping
+                </p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-8 mx-auto">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-upload"></i>
+                            Upload Data File
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="mappingForm">
+                            <!-- File Upload -->
+                            <div class="mb-4">
+                                <label class="form-label">Select Data File</label>
+                                <div class="upload-area" id="uploadArea">
+                                    <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
+                                    <h5>Drag & Drop your file here</h5>
+                                    <p class="text-muted">or click to browse</p>
+                                    <input type="file" id="fileInput" class="d-none" accept=".csv,.xlsx,.xls,.json,.txt">
+                                    <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('fileInput').click()">
+                                        <i class="fas fa-folder-open"></i>
+                                        Choose File
+                                    </button>
+                                </div>
+                                <div id="fileInfo" class="mt-2" style="display: none;">
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-file"></i>
+                                        <span id="fileName"></span>
+                                        <span id="fileSize" class="text-muted"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Output Columns -->
+                            <div class="mb-4">
+                                <label class="form-label">Desired Output Columns</label>
+                                <div class="mb-2">
+                                    <small class="text-muted">
+                                        Enter the column names you want in your output file (comma-separated)
+                                    </small>
+                                </div>
+                                <div id="columnInputs">
+                                    <div class="input-group column-input">
+                                        <input type="text" class="form-control" placeholder="e.g., Transaction_ID, Date, Amount" 
+                                               id="outputColumns" name="outputColumns">
+                                        <button type="button" class="btn btn-outline-secondary" onclick="addColumnInput()">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    <small class="text-muted">
+                                        <i class="fas fa-lightbulb"></i>
+                                        Tip: The AI will automatically map your input columns to these output columns
+                                    </small>
+                                </div>
+                            </div>
+
+                            <!-- Custom Mapping (Optional) -->
+                            <div class="mb-4">
+                                <label class="form-label">Custom Mapping (Optional)</label>
+                                <div class="mb-2">
+                                    <small class="text-muted">
+                                        Provide custom column mapping in JSON format
+                                    </small>
+                                </div>
+                                <textarea class="form-control" id="customMapping" name="customMapping" rows="4" 
+                                          placeholder='{"output_col1": "input_col1", "output_col2": "input_col2"}'></textarea>
+                                <div class="mt-2">
+                                    <small class="text-muted">
+                                        <i class="fas fa-info-circle"></i>
+                                        Leave empty to use AI-generated mapping
+                                    </small>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-magic"></i>
+                                    Transform Data
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Loading -->
+                        <div class="loading text-center mt-4" id="loading">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Processing your data with AI...</p>
+                        </div>
+
+                        <!-- Results -->
+                        <div class="result-section mt-4" id="resultSection">
+                            <div class="alert alert-success">
+                                <h5><i class="fas fa-check-circle"></i> Transformation Complete!</h5>
+                                <p id="resultMessage"></p>
+                            </div>
+                            
+                            <div class="mapping-preview" id="mappingPreview">
+                                <h6><i class="fas fa-map"></i> Generated Mapping</h6>
+                                <div id="mappingDetails"></div>
+                            </div>
+
+                            <div class="mt-3">
+                                <a href="#" class="btn btn-success" id="downloadLink">
+                                    <i class="fas fa-download"></i>
+                                    Download Transformed File
+                                </a>
+                                <button class="btn btn-outline-secondary" onclick="resetForm()">
+                                    <i class="fas fa-redo"></i>
+                                    Transform Another File
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // File upload handling
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            fileName.textContent = file.name;
+            fileSize.textContent = `(${formatFileSize(file.size)})`;
+            fileInfo.style.display = 'block';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Add column input
+        function addColumnInput() {
+            const container = document.getElementById('columnInputs');
+            const newInput = document.createElement('div');
+            newInput.className = 'input-group column-input';
+            newInput.innerHTML = `
+                <input type="text" class="form-control" placeholder="Additional column name">
+                <button type="button" class="btn btn-outline-danger" onclick="this.parentElement.remove()">
+                    <i class="fas fa-minus"></i>
+                </button>
+            `;
+            container.appendChild(newInput);
+        }
+
+        // Form submission
+        document.getElementById('mappingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select a file');
+                return;
+            }
+            
+            formData.append('file', file);
+            formData.append('output_columns', document.getElementById('outputColumns').value);
+            
+            const customMapping = document.getElementById('customMapping').value;
+            if (customMapping.trim()) {
+                formData.append('custom_mapping', customMapping);
+            }
+            
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('resultSection').style.display = 'none';
+            
+            try {
+                const response = await fetch('/api/map-data', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showResults(result);
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error processing file: ' + error.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        });
+
+        function showResults(result) {
+            document.getElementById('resultMessage').textContent = 
+                `Successfully processed ${result.rows_processed} rows. Output saved as ${result.output_file}`;
+            
+            // Show mapping details
+            const mappingDetails = document.getElementById('mappingDetails');
+            mappingDetails.innerHTML = '';
+            
+            // Create mapping table
+            let mappingHtml = '<table class="table table-sm">';
+            mappingHtml += '<thead><tr><th>Output Column</th><th>Input Column</th><th>Confidence</th></tr></thead><tbody>';
+            
+            Object.entries(result.mapping).forEach(([outputCol, inputCol]) => {
+                const confidence = getConfidenceLevel(outputCol, result.confidence);
+                mappingHtml += `
+                    <tr>
+                        <td><strong>${outputCol}</strong></td>
+                        <td>${inputCol || '<em>No mapping</em>'}</td>
+                        <td><span class="confidence-${confidence}">${confidence}</span></td>
+                    </tr>
+                `;
+            });
+            mappingHtml += '</tbody></table>';
+            
+            mappingDetails.innerHTML = mappingHtml;
+            
+            // Set download link
+            document.getElementById('downloadLink').href = `/download/${result.output_file}`;
+            
+            document.getElementById('resultSection').style.display = 'block';
+        }
+
+        function getConfidenceLevel(column, confidence) {
+            if (confidence.high_confidence_mappings && confidence.high_confidence_mappings.includes(column)) {
+                return 'high';
+            } else if (confidence.medium_confidence_mappings && confidence.medium_confidence_mappings.includes(column)) {
+                return 'medium';
+            } else {
+                return 'low';
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('mappingForm').reset();
+            document.getElementById('fileInfo').style.display = 'none';
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('loading').style.display = 'none';
+        }
+    </script>
+</body>
+</html> 

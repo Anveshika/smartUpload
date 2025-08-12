@@ -1,0 +1,36 @@
+Dates:  1/1/2023  |              Show:  Current Register  |  Vendors:  AAAAAA
+   To:            |  Checking Account:   DUAL        |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                                 Check Register                                                                          Page 1
+                                                                                 Dummy Comp, Inc.                                                               8/23/23 11:19
+                                                                                   8/23/2023                                                                L0  23.1.1.1.230720
+
+                                                               Account: CHASE DUAL - Chase Bank Dual Line Checks
+
+                                                                                                          Gross                                     Workers      State
+   Check R    Date      Period   Paid To                                 Voucher  Invoice                Amount  Retention       Cash   Discount      Comp.        Tax
+   ----- -    ----      ------   -------                                 -------  -------                ------  ---------       ----   --------      -----        ---
+   33428    1/18/2023  May, 2023 AAAAAA   AAAAAA Concrete Cutting         140522  54098                  375.00       0.00    -375.00       0.00       0.00       0.00
+                                          P.O. Box 999999
+                                          Clearfield, UT 84016
+
+   20137 R 12/3/2023   Feb, 2023 AAAAAA   AAAAAA Concrete Cutting         138520  13886              **VOIDED**
+                                          P.O. Box 999999
+                                          Clearfield, UT 84016
+
+   99467   10/1/2023   Jun, 2023 AAAAAA   AAAAAA Concrete Cutting         140521  14096               11,255.20       0.00  -1,233.0       0.00       0.00       0.00
+                                          P.O. Box 999999                 140527  14097              -10,350.00       0.00  -1,334.00       0.00       0.00       0.00
+                                          Clearfield, UT 84016                                         --------       ----  ---------       ----       ----       ----
+                                                                                                      25,671.20       0.00  -5,697.20       0.00       0.00       0.00
+
+
+   20391    5/4/2023   May, 2023 AAAAAA   AAAAAA Concrete Cutting         140002  14049                 -360.00       0.00    -390.00       0.00       0.00       0.00
+                                          P.O. Box 999999                 140005  14048                  400.00       0.00    -490.00       0.00       0.00       0.00
+                                          Clearfield, UT 84016                                           ------       ----    -------       ----       ----       ----
+                                                                                                         760.00       0.00    -760.00       0.00       0.00       0.00
+
+   20428    5/18/2023  May, 2023 AAAAAA   AAAAAA Concrete Cutting         140522  14098                  375.00       0.00    -375.00       0.00       0.00       0.00
+                                          P.O. Box 999999
+                                          Clearfield, UT 84016
+
+   

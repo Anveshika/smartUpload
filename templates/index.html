@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartUpload - File Upload System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .upload-area {
+            border: 3px dashed #ddd;
+            border-radius: 15px;
+            padding: 40px 20px;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background-color: #f8f9ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #667eea;
+            background-color: #f0f4ff;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .upload-subtext {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        #file-input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-preview {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .file-icon {
+            font-size: 2rem;
+            color: #667eea;
+        }
+
+        .file-details h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .file-details p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .remove-file {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.3s ease;
+        }
+
+        .remove-file:hover {
+            background: #ff3742;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+            display: none;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+
+        .flash-message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .flash-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .flash-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* JSON Output Styles */
+        .json-output {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .json-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .json-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .json-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .json-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.3s ease;
+        }
+
+        .json-btn:hover {
+            background: #5a6fd8;
+        }
+
+        .json-btn.secondary {
+            background: #6c757d;
+        }
+
+        .json-btn.secondary:hover {
+            background: #5a6268;
+        }
+
+        /* Edit Mapping Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: #1e1e1e;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .modal-title {
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 2rem;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+
+        .close-modal:hover {
+            background: #333;
+        }
+
+        .mapping-section {
+            margin-bottom: 30px;
+        }
+
+        .mapping-section h3 {
+            color: #9cdcfe;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .mapping-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .mapping-table th,
+        .mapping-table td {
+            border: 1px solid #444;
+            padding: 10px;
+            text-align: left;
+        }
+
+        .mapping-table th {
+            background: #222;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .mapping-table td {
+            background: #1e1e1e;
+            color: #fff;
+        }
+
+        .mapping-input {
+            background: #333;
+            border: 1px solid #555;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 5px;
+            width: 100%;
+            font-size: 0.9rem;
+        }
+
+        .mapping-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .mapping-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #444;
+        }
+
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .modal-btn.primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .modal-btn.primary:hover {
+            background: #5a6fd8;
+        }
+
+        .modal-btn.secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .modal-btn.secondary:hover {
+            background: #5a6268;
+        }
+
+        .modal-btn.cancel {
+            background: #dc3545;
+            color: white;
+        }
+
+        .modal-btn.cancel:hover {
+            background: #c82333;
+        }
+
+        .confidence-indicator {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .confidence-high {
+            background: #28a745;
+            color: white;
+        }
+
+        .confidence-medium {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .confidence-low {
+            background: #dc3545;
+            color: white;
+        }
+
+        /* Confirm Mapping Button Styles */
+        .confirm-mapping-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 4px solid #28a745;
+            display: none;
+        }
+
+        .confirm-mapping-section.show {
+            display: block;
+        }
+
+        .confirm-mapping-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .confirm-mapping-icon {
+            font-size: 1.5rem;
+            color: #28a745;
+        }
+
+        .confirm-mapping-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .confirm-mapping-description {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        .confirm-mapping-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(40, 167, 69, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .confirm-mapping-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(40, 167, 69, 0.4);
+        }
+
+        .confirm-mapping-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .confirm-mapping-btn .spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #ffffff;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .confirm-mapping-btn.processing .spinner {
+            display: inline-block;
+        }
+
+        .confirm-mapping-btn.processing .btn-text {
+            display: none;
+        }
+
+        .json-container {
+            background: #1e1e1e;
+            border-radius: 10px;
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            text-align: left;
+        }
+
+        .json-content {
+            color: #d4d4d4;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        .json-content .key {
+            color: #9cdcfe;
+        }
+
+        .json-content .string {
+            color: #ce9178;
+        }
+
+        .json-content .number {
+            color: #b5cea8;
+        }
+
+        .json-content .boolean {
+            color: #569cd6;
+        }
+
+        .json-content .null {
+            color: #569cd6;
+        }
+
+        .results-wrapper {
+            display: flex;
+            gap: 24px;
+            margin-top: 30px;
+            justify-content: space-between;
+        }
+        .json-output, .mapping-output {
+            flex: 1 1 0;
+            min-width: 0;
+        }
+        @media (max-width: 900px) {
+            .results-wrapper {
+                flex-direction: column;
+                gap: 0;
+            }
+            .json-output, .mapping-output {
+                margin-bottom: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .upload-area {
+                padding: 30px 15px;
+            }
+
+            .json-header {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+        }
+
+        .side-by-side-wrapper {
+            display: flex;
+            gap: 32px;
+            align-items: flex-start;
+            justify-content: space-between;
+        }
+
+        #upload-form {
+            flex: 1 1 0;
+            max-width: 350px;
+        }
+
+        .json-output {
+            flex: 2 1 0;
+            min-width: 0;
+        }
+
+        @media (max-width: 900px) {
+            .side-by-side-wrapper {
+                flex-direction: column;
+                gap: 0;
+            }
+            #upload-form, .json-output {
+                max-width: 100%;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>SmartUpload</h1>
+            <p>Upload your files securely and easily</p>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for message in messages %}
+                        <div class="flash-message {% if 'successfully' in message %}flash-success{% else %}flash-error{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="side-by-side-wrapper">
+            <form id="upload-form" action="/upload" method="post" enctype="multipart/form-data">
+                <div class="upload-area" id="upload-area">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">Click to select a file or drag and drop</div>
+                    <div class="upload-subtext">Supports: PDF, Images, Documents, Archives (Max 16MB)</div>
+                    <input type="file" id="file-input" name="file" accept=".txt,.pdf,.png,.jpg,.jpeg,.gif,.doc,.docx,.xls,.xlsx,.zip,.rar,.csv">
+                </div>
+
+                <div class="file-preview" id="file-preview">
+                    <div class="file-info">
+                        <div class="file-icon">📄</div>
+                        <div class="file-details">
+                            <h4 id="file-name"></h4>
+                            <p id="file-size"></p>
+                        </div>
+                        <button type="button" class="remove-file" onclick="removeFile()">Remove</button>
+                    </div>
+                    <div class="progress-bar" id="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submit-btn">Upload File</button>
+            </form>
+
+            <!-- JSON Output Section -->
+            <div class="json-output" id="json-output">
+                <div class="json-header">
+                    <div class="json-title"></div>
+                    <div class="json-actions">
+                        <button class="json-btn" id="show-full-btn" type="button">Full Output</button>
+                        <button class="json-btn" id="show-mapping-btn" type="button">Header Mapping</button>
+                        <button class="json-btn" id="edit-mapping-btn" type="button">✏️ Edit Mapping</button>
+                        <button class="json-btn secondary" onclick="downloadJSON()">💾 Download</button>
+                    </div>
+                </div>
+                <div class="json-container">
+                    <pre class="json-content" id="json-content"></pre>
+                </div>
+                <div class="confirm-mapping-section" id="confirm-mapping-section">
+                    <div class="confirm-mapping-header">
+                        <div class="confirm-mapping-title">Ready to Generate Output</div>
+                    </div>
+                    <div class="confirm-mapping-description">
+                        Your mapping has been configured. Click the button below to generate the final output file using the current mapping settings.
+                    </div>
+                    <button class="confirm-mapping-btn" id="confirm-mapping-btn" onclick="confirmMapping()">
+                        <div class="spinner"></div>
+                        <span class="btn-text">Generate Output File</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Mapping Modal -->
+    <div id="edit-mapping-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Edit Header Mapping</h2>
+                <button class="close-modal" onclick="closeEditModal()">&times;</button>
+            </div>
+            
+            <div id="modal-content">
+                <!-- Payment Mapping Section -->
+                <div class="mapping-section">
+                    <h3>Payment Mapping</h3>
+                    <table class="mapping-table" id="payment-mapping-table">
+                        <thead>
+                            <tr>
+                                <th>Standard Field</th>
+                                <th>Mapped Header</th>
+                                <th>Confidence</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payment-mapping-tbody">
+                            <!-- Payment mapping rows will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Invoice Mapping Section -->
+                <div class="mapping-section">
+                    <h3>Invoice Mapping</h3>
+                    <table class="mapping-table" id="invoice-mapping-table">
+                        <thead>
+                            <tr>
+                                <th>Standard Field</th>
+                                <th>Mapped Header</th>
+                                <th>Confidence</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoice-mapping-tbody">
+                            <!-- Invoice mapping rows will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="mapping-actions">
+                    <button class="modal-btn cancel" onclick="closeEditModal()">Cancel</button>
+                    <button class="modal-btn secondary" onclick="resetMapping()">Reset</button>
+                    <button class="modal-btn primary" onclick="saveMapping()">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Mapping Section -->
+
+    <script>
+        const uploadArea = document.getElementById('upload-area');
+        const fileInput = document.getElementById('file-input');
+        const filePreview = document.getElementById('file-preview');
+        const fileName = document.getElementById('file-name');
+        const fileSize = document.getElementById('file-size');
+        const submitBtn = document.getElementById('submit-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressFill = document.getElementById('progress-fill');
+        const jsonOutput = document.getElementById('json-output');
+        const jsonContent = document.getElementById('json-content');
+        const mappingOutput = document.getElementById('mapping-output');
+        const mappingContent = document.getElementById('mapping-content');
+        const showFullBtn = document.getElementById('show-full-btn');
+        const showMappingBtn = document.getElementById('show-mapping-btn');
+        const editMappingBtn = document.getElementById('edit-mapping-btn');
+        const editMappingModal = document.getElementById('edit-mapping-modal');
+        const confirmMappingSection = document.getElementById('confirm-mapping-section');
+        const confirmMappingBtn = document.getElementById('confirm-mapping-btn');
+
+        let currentJSONData = null;
+        let originalMappingData = null;
+        let editedMappingData = null;
+        let currentFileData = null;
+
+        // Drag and drop functionality
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                handleFileSelect();
+            }
+        });
+
+        // Click to upload
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // File selection
+        fileInput.addEventListener('change', handleFileSelect);
+        fileInput.addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+
+        function handleFileSelect() {
+            const file = fileInput.files[0];
+            if (file) {
+                // Hide upload area
+                uploadArea.style.display = 'none';
+                // Display file info
+                fileName.textContent = file.name;
+                fileSize.textContent = formatFileSize(file.size);
+                
+                // Show preview and submit button
+                filePreview.style.display = 'block';
+                submitBtn.style.display = 'inline-block';
+                
+                // Update file icon based on type
+                const fileIcon = filePreview.querySelector('.file-icon');
+                fileIcon.textContent = getFileIcon(file.name);
+            }
+        }
+
+        function removeFile() {
+            fileInput.value = '';
+            filePreview.style.display = 'none';
+            submitBtn.style.display = 'none';
+            jsonOutput.style.display = 'none';
+            mappingOutput.style.display = 'none';
+            // Show upload area again
+            uploadArea.style.display = 'block';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function getFileIcon(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            const icons = {
+                'pdf': '📄',
+                'doc': '📝',
+                'docx': '📝',
+                'xls': '📊',
+                'xlsx': '📊',
+                'txt': '📄',
+                'png': '🖼️',
+                'jpg': '🖼️',
+                'jpeg': '🖼️',
+                'gif': '🖼️',
+                'zip': '📦',
+                'rar': '📦',
+                'csv': '📊'
+            };
+            return icons[ext] || '📄';
+        }
+
+        function syntaxHighlight(json) {
+            if (typeof json !== 'string') {
+                json = JSON.stringify(json, null, 2);
+            }
+            json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+                let cls = 'number';
+                if (/^"/.test(match)) {
+                    if (/:$/.test(match)) {
+                        cls = 'key';
+                    } else {
+                        cls = 'string';
+                    }
+                } else if (/true|false/.test(match)) {
+                    cls = 'boolean';
+                } else if (/null/.test(match)) {
+                    cls = 'null';
+                }
+                return '<span class="' + cls + '">' + match + '</span>';
+            });
+        }
+
+        function displayJSON(data) {
+            currentJSONData = data;
+            showFullOutput();
+            jsonOutput.style.display = 'block';
+            
+            // Show confirm mapping section if mapping data exists
+            if (data.llm_agent && data.llm_agent.stage2_mapping) {
+                confirmMappingSection.classList.add('show');
+            }
+        }
+
+        function showFullOutput() {
+            if (currentJSONData) {
+                jsonContent.innerHTML = syntaxHighlight(currentJSONData);
+            }
+        }
+
+        function showStage2Mapping() {
+            console.log("Showing stage 2 mapping:", currentJSONData);
+            if (!currentJSONData) {
+                console.log("No data available.");
+                jsonContent.innerHTML = '<span style="color:#aaa;">No data available.</span>';
+                return;
+            }
+            
+            let paymentMapping = null;
+            let invoiceMapping = null;
+            
+            // Extract payment mapping
+            if (currentJSONData.llm_agent && currentJSONData.llm_agent.stage2_mapping) {
+                const stage2Mapping = currentJSONData.llm_agent.stage2_mapping;
+                if (stage2Mapping.payment_mapping_analysis) {
+                    paymentMapping = stage2Mapping.payment_mapping_analysis;
+                }
+                if (stage2Mapping.invoice_mapping_analysis) {
+                    invoiceMapping = stage2Mapping.invoice_mapping_analysis;
+                }
+            }
+            
+            // Create HTML for both mappings
+            let html = '<div style="display:flex;gap:20px;flex-wrap:wrap;">';
+            
+            // Payment Mapping Section
+            html += '<div style="flex:1;min-width:300px;">';
+            html += '<h3 style="color:#9cdcfe;margin-bottom:15px;border-bottom:2px solid #9cdcfe;padding-bottom:5px;">Payment Mapping</h3>';
+            
+            if (paymentMapping && paymentMapping.header_mapping) {
+                const headerMapping = paymentMapping.header_mapping;
+                html += '<table style="width:100%;border-collapse:collapse;margin-bottom:20px;">';
+                html += '<thead><tr><th style="border:1px solid #444;padding:6px 10px;background:#222;color:#fff;">Standard Field</th><th style="border:1px solid #444;padding:6px 10px;background:#222;color:#fff;">Mapped Header</th></tr></thead><tbody>';
+                
+                for (const [stdField, mappedHeader] of Object.entries(headerMapping)) {
+                    const bgColor = mappedHeader === 'N/A' ? '#333' : '#222';
+                    const textColor = mappedHeader === 'N/A' ? '#666' : '#9cdcfe';
+                    html += `<tr>
+                        <td style="border:1px solid #444;padding:6px 10px;background:${bgColor};color:${textColor};">${stdField}</td>
+                        <td style="border:1px solid #444;padding:6px 10px;background:${bgColor};color:${mappedHeader === 'N/A' ? '#666' : '#fff'};">${mappedHeader}</td>
+                    </tr>`;
+                }
+                html += '</tbody></table>';
+                
+                // Add mapping confidence if available
+                if (paymentMapping.mapping_confidence) {
+                    html += '<div style="margin-top:15px;padding:10px;background:#222;border-radius:5px;">';
+                    html += '<h4 style="color:#9cdcfe;margin-bottom:10px;">Mapping Confidence</h4>';
+                    if (paymentMapping.mapping_confidence.high_confidence_mappings && paymentMapping.mapping_confidence.high_confidence_mappings.length > 0) {
+                        html += `<p style="color:#b5cea8;margin:5px 0;"><strong>High Confidence:</strong> ${paymentMapping.mapping_confidence.high_confidence_mappings.join(', ')}</p>`;
+                    }
+                    if (paymentMapping.mapping_confidence.medium_confidence_mappings && paymentMapping.mapping_confidence.medium_confidence_mappings.length > 0) {
+                        html += `<p style="color:#ce9178;margin:5px 0;"><strong>Medium Confidence:</strong> ${paymentMapping.mapping_confidence.medium_confidence_mappings.join(', ')}</p>`;
+                    }
+                    if (paymentMapping.mapping_confidence.low_confidence_mappings && paymentMapping.mapping_confidence.low_confidence_mappings.length > 0) {
+                        html += `<p style="color:#ff6b6b;margin:5px 0;"><strong>Low Confidence:</strong> ${paymentMapping.mapping_confidence.low_confidence_mappings.join(', ')}</p>`;
+                    }
+                    html += '</div>';
+                }
+            } else {
+                html += '<span style="color:#666;">No payment mapping found.</span>';
+            }
+            html += '</div>';
+            
+            // Invoice Mapping Section
+            html += '<div style="flex:1;min-width:300px;">';
+            html += '<h3 style="color:#ce9178;margin-bottom:15px;border-bottom:2px solid #ce9178;padding-bottom:5px;">Invoice Mapping</h3>';
+            
+            if (invoiceMapping && invoiceMapping.header_mapping) {
+                const headerMapping = invoiceMapping.header_mapping;
+                html += '<table style="width:100%;border-collapse:collapse;margin-bottom:20px;">';
+                html += '<thead><tr><th style="border:1px solid #444;padding:6px 10px;background:#222;color:#fff;">Standard Field</th><th style="border:1px solid #444;padding:6px 10px;background:#222;color:#fff;">Mapped Header</th></tr></thead><tbody>';
+                
+                for (const [stdField, mappedHeader] of Object.entries(headerMapping)) {
+                    const bgColor = mappedHeader === 'N/A' ? '#333' : '#222';
+                    const textColor = mappedHeader === 'N/A' ? '#666' : '#ce9178';
+                    html += `<tr>
+                        <td style="border:1px solid #444;padding:6px 10px;background:${bgColor};color:${textColor};">${stdField}</td>
+                        <td style="border:1px solid #444;padding:6px 10px;background:${bgColor};color:${mappedHeader === 'N/A' ? '#666' : '#fff'};">${mappedHeader}</td>
+                    </tr>`;
+                }
+                html += '</tbody></table>';
+                
+                // Add mapping confidence if available
+                if (invoiceMapping.mapping_confidence) {
+                    html += '<div style="margin-top:15px;padding:10px;background:#222;border-radius:5px;">';
+                    html += '<h4 style="color:#ce9178;margin-bottom:10px;">Mapping Confidence</h4>';
+                    if (invoiceMapping.mapping_confidence.high_confidence_mappings && invoiceMapping.mapping_confidence.high_confidence_mappings.length > 0) {
+                        html += `<p style="color:#b5cea8;margin:5px 0;"><strong>High Confidence:</strong> ${invoiceMapping.mapping_confidence.high_confidence_mappings.join(', ')}</p>`;
+                    }
+                    if (invoiceMapping.mapping_confidence.medium_confidence_mappings && invoiceMapping.mapping_confidence.medium_confidence_mappings.length > 0) {
+                        html += `<p style="color:#ce9178;margin:5px 0;"><strong>Medium Confidence:</strong> ${invoiceMapping.mapping_confidence.medium_confidence_mappings.join(', ')}</p>`;
+                    }
+                    if (invoiceMapping.mapping_confidence.low_confidence_mappings && invoiceMapping.mapping_confidence.low_confidence_mappings.length > 0) {
+                        html += `<p style="color:#ff6b6b;margin:5px 0;"><strong>Low Confidence:</strong> ${invoiceMapping.mapping_confidence.low_confidence_mappings.join(', ')}</p>`;
+                    }
+                    html += '</div>';
+                }
+            } else {
+                html += '<span style="color:#666;">No invoice mapping found.</span>';
+            }
+            html += '</div>';
+            
+            html += '</div>';
+            
+            // Add summary section
+            if (paymentMapping || invoiceMapping) {
+                html += '<div style="margin-top:20px;padding:15px;background:#222;border-radius:5px;border-left:4px solid #667eea;">';
+                html += '<h4 style="color:#667eea;margin-bottom:10px;">Mapping Summary</h4>';
+                
+                if (paymentMapping && paymentMapping.mapping_summary) {
+                    html += `<p style="color:#fff;margin:5px 0;"><strong>Payment:</strong> ${paymentMapping.mapping_summary}</p>`;
+                }
+                if (invoiceMapping && invoiceMapping.mapping_summary) {
+                    html += `<p style="color:#fff;margin:5px 0;"><strong>Invoice:</strong> ${invoiceMapping.mapping_summary}</p>`;
+                }
+                
+                // Show unmapped headers if available
+                if (paymentMapping && paymentMapping.unmapped_headers && paymentMapping.unmapped_headers.length > 0) {
+                    html += `<p style="color:#ff6b6b;margin:5px 0;"><strong>Unmapped Payment Headers:</strong> ${paymentMapping.unmapped_headers.join(', ')}</p>`;
+                }
+                if (invoiceMapping && invoiceMapping.unmapped_headers && invoiceMapping.unmapped_headers.length > 0) {
+                    html += `<p style="color:#ff6b6b;margin:5px 0;"><strong>Unmapped Invoice Headers:</strong> ${invoiceMapping.unmapped_headers.join(', ')}</p>`;
+                }
+                
+                html += '</div>';
+            }
+            
+            jsonContent.innerHTML = html;
+        }
+
+        function copyToClipboard() {
+            if (currentJSONData) {
+                const jsonString = JSON.stringify(currentJSONData, null, 2);
+                navigator.clipboard.writeText(jsonString).then(() => {
+                    alert('JSON copied to clipboard!');
+                }).catch(err => {
+                    console.error('Failed to copy: ', err);
+                    // Fallback for older browsers
+                    const textArea = document.createElement('textarea');
+                    textArea.value = jsonString;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                    alert('JSON copied to clipboard!');
+                });
+            }
+        }
+
+        function downloadJSON() {
+            if (currentJSONData) {
+                const jsonString = JSON.stringify(currentJSONData, null, 2);
+                const blob = new Blob([jsonString], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'processed_data.json';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+        }
+
+        function toggleJSON() {
+            jsonOutput.style.display = jsonOutput.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // Form submission with AJAX
+        document.getElementById('upload-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const file = fileInput.files[0];
+            if (!file) {
+                alert('Please select a file first.');
+                return;
+            }
+
+            // Show progress bar
+            progressBar.style.display = 'block';
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Uploading...';
+
+            // Create FormData
+            const formData = new FormData();
+            formData.append('file', file);
+
+            // Simulate progress
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 30;
+                if (progress > 90) progress = 90;
+                progressFill.style.width = progress + '%';
+            }, 200);
+
+            // Send AJAX request
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                clearInterval(interval);
+                progressFill.style.width = '100%';
+                
+                if (data.success) {
+                    // Show success message
+                    showMessage(data.message, 'success');
+                    // Display JSON data
+                    displayJSON(data.data);
+                } else {
+                    showMessage(data.error, 'error');
+                }
+            })
+            .catch(error => {
+                clearInterval(interval);
+                console.error('Error:', error);
+                showMessage('Upload failed. Please try again.', 'error');
+            })
+            .finally(() => {
+                // Reset form
+                setTimeout(() => {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Upload File';
+                    progressBar.style.display = 'none';
+                    progressFill.style.width = '0%';
+                }, 1000);
+            });
+        });
+
+        function showMessage(message, type) {
+            // Remove existing messages
+            const existingMessages = document.querySelector('.flash-messages');
+            if (existingMessages) {
+                existingMessages.remove();
+            }
+
+            // Create new message
+            const flashMessages = document.createElement('div');
+            flashMessages.className = 'flash-messages';
+            
+            const flashMessage = document.createElement('div');
+            flashMessage.className = `flash-message flash-${type}`;
+            flashMessage.textContent = message;
+            
+            flashMessages.appendChild(flashMessage);
+            
+            // Insert after header
+            const header = document.querySelector('.header');
+            header.parentNode.insertBefore(flashMessages, header.nextSibling);
+        }
+
+        showFullBtn.addEventListener('click', showFullOutput);
+        showMappingBtn.addEventListener('click', showStage2Mapping);
+        editMappingBtn.addEventListener('click', openEditModal);
+
+        // Edit Mapping Modal Functions
+        function openEditModal() {
+            if (!currentJSONData) {
+                alert('No mapping data available to edit.');
+                return;
+            }
+
+            // Extract mapping data
+            const mappingData = extractMappingData(currentJSONData);
+            if (!mappingData) {
+                alert('No mapping data found.');
+                return;
+            }
+
+            // Store original data
+            originalMappingData = JSON.parse(JSON.stringify(mappingData));
+            editedMappingData = JSON.parse(JSON.stringify(mappingData));
+
+            // Populate modal with current mapping
+            populateModalTables(mappingData);
+            
+            // Show modal
+            editMappingModal.style.display = 'block';
+        }
+
+        function closeEditModal() {
+            editMappingModal.style.display = 'none';
+            // Reset data
+            originalMappingData = null;
+            editedMappingData = null;
+        }
+
+        function extractMappingData(data) {
+            if (!data.llm_agent || !data.llm_agent.stage2_mapping) {
+                return null;
+            }
+
+            const stage2Mapping = data.llm_agent.stage2_mapping;
+            return {
+                payment: stage2Mapping.payment_mapping_analysis || null,
+                invoice: stage2Mapping.invoice_mapping_analysis || null
+            };
+        }
+
+        function populateModalTables(mappingData) {
+            // Populate Payment Mapping Table
+            const paymentTbody = document.getElementById('payment-mapping-tbody');
+            paymentTbody.innerHTML = '';
+
+            if (mappingData.payment && mappingData.payment.header_mapping) {
+                Object.entries(mappingData.payment.header_mapping).forEach(([field, mappedHeader]) => {
+                    const confidence = getConfidenceLevel(mappingData.payment.mapping_confidence, field);
+                    const row = createMappingRow(field, mappedHeader, confidence, 'payment');
+                    paymentTbody.appendChild(row);
+                });
+            }
+
+            // Populate Invoice Mapping Table
+            const invoiceTbody = document.getElementById('invoice-mapping-tbody');
+            invoiceTbody.innerHTML = '';
+
+            if (mappingData.invoice && mappingData.invoice.header_mapping) {
+                Object.entries(mappingData.invoice.header_mapping).forEach(([field, mappedHeader]) => {
+                    const confidence = getConfidenceLevel(mappingData.invoice.mapping_confidence, field);
+                    const row = createMappingRow(field, mappedHeader, confidence, 'invoice');
+                    invoiceTbody.appendChild(row);
+                });
+            }
+        }
+
+        function createMappingRow(field, mappedHeader, confidence, type) {
+            const row = document.createElement('tr');
+            
+            // Standard Field (read-only)
+            const fieldCell = document.createElement('td');
+            fieldCell.textContent = field;
+            row.appendChild(fieldCell);
+
+            // Mapped Header (editable)
+            const mappedCell = document.createElement('td');
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'mapping-input';
+            input.value = mappedHeader;
+            input.dataset.field = field;
+            input.dataset.type = type;
+            
+            // Add change event listener
+            input.addEventListener('change', function() {
+                updateEditedMapping(type, field, this.value);
+            });
+            
+            mappedCell.appendChild(input);
+            row.appendChild(mappedCell);
+
+            // Confidence Level
+            const confidenceCell = document.createElement('td');
+            const confidenceSpan = document.createElement('span');
+            confidenceSpan.className = `confidence-indicator confidence-${confidence}`;
+            confidenceSpan.textContent = confidence.charAt(0).toUpperCase() + confidence.slice(1);
+            confidenceCell.appendChild(confidenceSpan);
+            row.appendChild(confidenceCell);
+
+            return row;
+        }
+
+        function getConfidenceLevel(mappingConfidence, field) {
+            if (!mappingConfidence) return 'low';
+            
+            if (mappingConfidence.high_confidence_mappings && 
+                mappingConfidence.high_confidence_mappings.includes(field)) {
+                return 'high';
+            } else if (mappingConfidence.medium_confidence_mappings && 
+                       mappingConfidence.medium_confidence_mappings.includes(field)) {
+                return 'medium';
+            } else {
+                return 'low';
+            }
+        }
+
+        function updateEditedMapping(type, field, value) {
+            if (!editedMappingData) return;
+
+            if (type === 'payment' && editedMappingData.payment) {
+                editedMappingData.payment.header_mapping[field] = value;
+            } else if (type === 'invoice' && editedMappingData.invoice) {
+                editedMappingData.invoice.header_mapping[field] = value;
+            }
+        }
+
+        function resetMapping() {
+            if (originalMappingData) {
+                editedMappingData = JSON.parse(JSON.stringify(originalMappingData));
+                populateModalTables(originalMappingData);
+            }
+        }
+
+        function saveMapping() {
+            if (!editedMappingData) {
+                alert('No changes to save.');
+                return;
+            }
+
+            // Update the current JSON data with edited mapping
+            if (currentJSONData && currentJSONData.llm_agent && currentJSONData.llm_agent.stage2_mapping) {
+                if (editedMappingData.payment) {
+                    currentJSONData.llm_agent.stage2_mapping.payment_mapping_analysis = editedMappingData.payment;
+                }
+                if (editedMappingData.invoice) {
+                    currentJSONData.llm_agent.stage2_mapping.invoice_mapping_analysis = editedMappingData.invoice;
+                }
+            }
+
+            // Close modal
+            closeEditModal();
+
+            // Show success message
+            showMessage('Mapping updated successfully!', 'success');
+
+            // Refresh the mapping display
+            showStage2Mapping();
+            
+            // Show confirm mapping section
+            confirmMappingSection.classList.add('show');
+        }
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function(event) {
+            if (event.target === editMappingModal) {
+                closeEditModal();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && editMappingModal.style.display === 'block') {
+                closeEditModal();
+            }
+        });
+
+        function confirmMapping() {
+            if (!currentJSONData || !currentJSONData.llm_agent || !currentJSONData.llm_agent.stage2_mapping) {
+                alert('No mapping data available. Please upload a file first.');
+                return;
+            }
+
+            // Show processing state
+            confirmMappingBtn.classList.add('processing');
+            confirmMappingBtn.disabled = true;
+
+            // Prepare the mapping data
+            const stage2Mapping = currentJSONData.llm_agent.stage2_mapping;
+            const paymentMapping = stage2Mapping.payment_mapping_analysis;
+            const invoiceMapping = stage2Mapping.invoice_mapping_analysis;
+
+            // Get file information
+            const fileInfo = currentJSONData.file_info;
+            const filePath = fileInfo.file_path;
+            const filename = fileInfo.name;
+
+            // Prepare request data
+            const requestData = {
+                file_path: filePath,
+                filename: filename,
+                payment_mapping_analysis: paymentMapping,
+                // invoice_mapping_analysis: invoiceMapping
+            };
+
+            // Send request to generate output file
+            fetch('/generate_output', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(requestData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage('Output file generated successfully!', 'success');
+                    
+                    // Show download link if file path is provided
+                    if (data.output_file_path) {
+                        showDownloadLink(data.output_file_path);
+                    }
+                } else {
+                    showMessage(data.error || 'Failed to generate output file.', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showMessage('Failed to generate output file. Please try again.', 'error');
+            })
+            .finally(() => {
+                // Reset button state
+                confirmMappingBtn.classList.remove('processing');
+                confirmMappingBtn.disabled = false;
+            });
+        }
+
+        function showDownloadLink(filePath) {
+            // Create download link
+            const downloadSection = document.createElement('div');
+            downloadSection.className = 'confirm-mapping-section';
+            downloadSection.style.marginTop = '20px';
+            downloadSection.style.borderLeftColor = '#667eea';
+            
+            downloadSection.innerHTML = `
+                <div class="confirm-mapping-header">
+                    <div class="confirm-mapping-icon" style="color: #667eea;">📁</div>
+                    <div class="confirm-mapping-title">Output File Ready</div>
+                </div>
+                <div class="confirm-mapping-description">
+                    Your processed file has been generated successfully.
+                </div>
+                <a href="/download/${encodeURIComponent(filePath)}" class="confirm-mapping-btn" style="text-decoration: none; display: inline-flex;">
+                    <span class="btn-text">📥 Download Output File</span>
+                </a>
+            `;
+            
+            // Insert after the confirm mapping section
+            confirmMappingSection.parentNode.insertBefore(downloadSection, confirmMappingSection.nextSibling);
+        }
+    </script>
+</body>
+</html>

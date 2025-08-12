@@ -1,0 +1,32 @@
+Simple Test Data
+================
+
+Check #: 1001
+Date: 2023-01-15
+Amount: $1,250.00
+Vendor: ABC Supplies
+Description: Office supplies
+
+Check #: 1002
+Date: 2023-01-20
+Amount: $2,500.00
+Vendor: XYZ Services
+Description: IT equipment
+
+Check #: 1003
+Date: 2023-02-01
+Amount: $3,750.00
+Vendor: DEF Corp
+Description: Software license
+
+Check #: 1004
+Date: 2023-02-15
+Amount: $1,800.00
+Vendor: GHI Ltd
+Description: Marketing services
+
+Check #: 1005
+Date: 2023-03-01
+Amount: $2,750.00
+Vendor: JKL Inc
+Description: Consulting fees 

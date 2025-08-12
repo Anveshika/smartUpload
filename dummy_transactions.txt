@@ -1,0 +1,4 @@
+Trans #,Type,Date,Num,Name,Memo,Due Date,Paid Amount,Original Amount
+2001,Invoice,2024-04-10,INV-1001,Acme Corp,Consulting services,2024-05-10,1500,1500
+2002,Payment,2024-04-15,PMT-2001,Globex Inc,Partial payment,2024-05-15,500,1000
+2003,Invoice,2024-04-20,INV-1002,Initech,Software license,2024-05-20,2000,2000 

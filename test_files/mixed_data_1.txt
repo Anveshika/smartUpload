@@ -1,0 +1,40 @@
+FINANCIAL TRANSACTIONS REPORT
+Company: Global Enterprises Ltd.
+Period: Q2 2023 (April - June)
+Generated: July 1, 2023
+
+TRANSACTION DETAILS
+==================
+
+Transaction ID | Date       | Type    | Reference    | Vendor/Supplier    | Description           | Amount    | Currency | Status
+TXN-001       | 2023-04-01 | Payment | PAY-2023-01  | Office Supplies Co | Office supplies       | -2,250.00 | USD      | Completed
+TXN-002       | 2023-04-05 | Invoice | INV-2023-01  | IT Services Inc    | Software license      | 5,500.00  | USD      | Pending
+TXN-003       | 2023-04-10 | Payment | PAY-2023-02  | Marketing Agency   | Marketing campaign     | -8,500.00 | USD      | Completed
+TXN-004       | 2023-04-15 | Invoice | INV-2023-02  | Legal Counsel      | Legal consultation     | 3,200.00  | USD      | Pending
+TXN-005       | 2023-04-20 | Payment | PAY-2023-03  | Equipment Rental   | Office equipment      | -1,800.00 | USD      | Completed
+TXN-006       | 2023-04-25 | Invoice | INV-2023-03  | Travel Agency      | Business travel        | 2,100.00  | USD      | Pending
+TXN-007       | 2023-05-01 | Payment | PAY-2023-04  | Insurance Co       | Business insurance    | -4,200.00 | USD      | Completed
+TXN-008       | 2023-05-05 | Invoice | INV-2023-04  | Consulting Group   | Strategic consulting   | 12,000.00 | USD      | Pending
+TXN-009       | 2023-05-10 | Payment | PAY-2023-05  | Maintenance Co     | Building maintenance   | -2,500.00 | USD      | Completed
+TXN-010       | 2023-05-15 | Invoice | INV-2023-05  | Training Institute | Employee training     | 3,800.00  | USD      | Pending
+TXN-011       | 2023-05-20 | Payment | PAY-2023-06  | Utilities Co       | Electricity & water   | -1,200.00 | USD      | Completed
+TXN-012       | 2023-05-25 | Invoice | INV-2023-06  | Security Services  | Security monitoring    | 2,400.00  | USD      | Pending
+TXN-013       | 2023-06-01 | Payment | PAY-2023-07  | Software Co        | Cloud services        | -6,500.00 | USD      | Completed
+TXN-014       | 2023-06-05 | Invoice | INV-2023-07  | Advertising Agency | Digital advertising   | 7,500.00  | USD      | Pending
+TXN-015       | 2023-06-10 | Payment | PAY-2023-08  | Cleaning Services  | Office cleaning       | -900.00   | USD      | Completed
+TXN-016       | 2023-06-15 | Invoice | INV-2023-08  | Research Institute | Market research       | 4,200.00  | USD      | Pending
+TXN-017       | 2023-06-20 | Payment | PAY-2023-09  | Telecom Co         | Phone & internet      | -1,500.00 | USD      | Completed
+TXN-018       | 2023-06-25 | Invoice | INV-2023-09  | Design Studio      | Website redesign      | 8,800.00  | USD      | Pending
+TXN-019       | 2023-06-30 | Payment | PAY-2023-10  | Tax Services       | Tax preparation       | -3,000.00 | USD      | Completed
+
+SUMMARY
+=======
+Total Payments:    -$32,350.00
+Total Invoices:    +$50,000.00
+Net Position:      +$17,650.00
+
+Notes:
+- Negative amounts indicate payments (money going out)
+- Positive amounts indicate invoices (money coming in)
+- All transactions are in USD
+- Payment terms: Net 30 days for invoices 
